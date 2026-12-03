@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Witch in the Woods: Fish Finder &amp; Sell Price Reference</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #4c8c6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], select {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    flex: 1 1 200px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  td.num, th.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  .reset-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-btn:hover {
+    border-color: var(--accent);
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Little Witch in the Woods: Fish Finder &amp; Sell Price Reference</h1>
+  <p class="sub">Standing at a pond, deciding whether to cast. Filter to what's catchable right here, right now, sorted by sell price.</p>
+
+  <div class="panel">
+    <h2>Catchable here, now</h2>
+    <div class="controls">
+      <div>
+        <label for="area-filter">Fishing Area</label>
+        <select id="area-filter">
+          <option value="">Any area</option>
+        </select>
+      </div>
+      <div>
+        <label for="time-filter">Time of Day</label>
+        <select id="time-filter">
+          <option value="">Any time</option>
+        </select>
+      </div>
+      <div>
+        <label for="shadow-filter">Shadow Size</label>
+        <select id="shadow-filter">
+          <option value="">Any size</option>
+        </select>
+      </div>
+      <div>
+        <label for="rarity-filter">Rarity</label>
+        <select id="rarity-filter">
+          <option value="">Any rarity</option>
+        </select>
+      </div>
+      <div>
+        <label for="cat-filter">Cat</label>
+        <select id="cat-filter">
+          <option value="">Any cat</option>
+        </select>
+      </div>
+      <div style="flex: 0 0 auto; align-self: flex-end;">
+        <button type="button" class="reset-btn" id="reset-btn">Reset filters</button>
+      </div>
+    </div>
+    <table id="catch-table">
+      <thead>
+        <tr>
+          <th>Fish</th>
+          <th class="num">Sell Price</th>
+          <th>Rarity</th>
+          <th>Fishing Area</th>
+          <th>Time of Day</th>
+          <th>Shadow Size</th>
+          <th>Cat Preference</th>
+        </tr>
+      </thead>
+      <tbody id="catch-tbody"></tbody>
+    </table>
+    <div id="catch-empty" class="empty" style="display:none;">No fish match this filter combination.</div>
+  </div>
+
+  <div class="panel">
+    <h2>All 60 fish</h2>
+    <div class="controls">
+      <div style="flex: 1 1 100%;">
+        <label for="search-input">Search by name</label>
+        <input type="text" id="search-input" placeholder="e.g. Crab">
+      </div>
+    </div>
+    <table id="fish-table">
+      <thead>
+        <tr>
+          <th data-key="name">Name<span class="arrow"></span></th>
+          <th class="num" data-key="num">#<span class="arrow"></span></th>
+          <th data-key="section">Section<span class="arrow"></span></th>
+          <th data-key="areaLabel">Fishing Area<span class="arrow"></span></th>
+          <th data-key="timeOfDay">Time of Day<span class="arrow"></span></th>
+          <th data-key="shadowSize">Shadow Size<span class="arrow"></span></th>
+          <th data-key="rarity">Rarity<span class="arrow"></span></th>
+          <th class="num" data-key="sellGold">Sell Price<span class="arrow"></span></th>
+          <th data-key="catPreferenceLabel">Cat Preference<span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="fish-tbody"></tbody>
+    </table>
+    <div id="fish-empty" class="empty" style="display:none;">No fish match this search.</div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: bloxodes.com, "All 60 Fish and Where to Catch Them in Little Witch in the Woods" (https://bloxodes.com/wiki/little-witch-in-the-woods/fish). Fetched 2026-12-02; page itself says "Updated on November 1, 2026".</p>
+    <p>60 fish parsed. Sell price shown is gold (special gold in parentheses where the source lists one). Single source; verify in game.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  function uniqueSorted(arr) {
+    return Array.from(new Set(arr)).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  function isAllDay(timeValue) {
+    return timeValue.toLowerCase() === "all day";
+  }
+
+  function sellLabel(f) {
+    return f.sellSpecialGold === null
+      ? f.sellGold + " gold (special)"
+      : f.sellGold + " gold (" + f.sellSpecialGold + " special)";
+  }
+
+  // ---- Catchable-now filter ----
+
+  var areaFilter = document.getElementById("area-filter");
+  var timeFilter = document.getElementById("time-filter");
+  var shadowFilter = document.getElementById("shadow-filter");
+  var rarityFilter = document.getElementById("rarity-filter");
+  var catFilter = document.getElementById("cat-filter");
+  var resetBtn = document.getElementById("reset-btn");
+  var catchTbody = document.getElementById("catch-tbody");
+  var catchEmpty = document.getElementById("catch-empty");
+
+  var allAreas = uniqueSorted(FISH.reduce(function (acc, f) { return acc.concat(f.fishingAreas); }, []));
+  var allTimes = uniqueSorted(FISH.map(function (f) { return f.timeOfDay; }));
+  var allShadows = uniqueSorted(FISH.map(function (f) { return f.shadowSize; }));
+  var allRarities = uniqueSorted(FISH.map(function (f) { return f.rarity; }));
+  var allCats = uniqueSorted(FISH.map(function (f) { return f.catName; }));
+
+  function fillSelect(sel, values) {
+    values.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  }
+
+  fillSelect(areaFilter, allAreas);
+  fillSelect(timeFilter, allTimes);
+  fillSelect(shadowFilter, allShadows);
+  fillSelect(rarityFilter, allRarities);
+  fillSelect(catFilter, allCats);
+
+  function matchesArea(f, val) {
+    if (!val) return true;
+    return f.fishingAreas.indexOf(val) !== -1;
+  }
+
+  function matchesTime(f, val) {
+    if (!val) return true;
+    return isAllDay(f.timeOfDay) || f.timeOfDay === val;
+  }
+
+  function matchesShadow(f, val) {
+    if (!val) return true;
+    return f.shadowSize === val;
+  }
+
+  function matchesRarity(f, val) {
+    if (!val) return true;
+    return f.rarity === val;
+  }
+
+  function matchesCat(f, val) {
+    if (!val) return true;
+    return f.catName === val;
+  }
+
+  function renderCatch() {
+    var area = areaFilter.value;
+    var time = timeFilter.value;
+    var shadow = shadowFilter.value;
+    var rarity = rarityFilter.value;
+    var cat = catFilter.value;
+
+    var rows = FISH.filter(function (f) {
+      return matchesArea(f, area) && matchesTime(f, time) && matchesShadow(f, shadow) && matchesRarity(f, rarity) && matchesCat(f, cat);
+    });
+
+    rows = rows.slice().sort(function (a, b) { return b.sellGold - a.sellGold; });
+
+    catchTbody.innerHTML = "";
+    if (rows.length === 0) {
+      catchEmpty.style.display = "block";
+      return;
+    }
+    catchEmpty.style.display = "none";
+
+    rows.forEach(function (f) {
+      var tr = document.createElement("tr");
+      appendCell(tr, f.name);
+      appendCell(tr, sellLabel(f), "num");
+      appendCell(tr, f.rarity);
+      appendCell(tr, f.areaLabel);
+      appendCell(tr, f.timeOfDay);
+      appendCell(tr, f.shadowSize);
+      appendCell(tr, f.catPreferenceLabel);
+      catchTbody.appendChild(tr);
+    });
+  }
+
+  function appendCell(tr, text, cls) {
+    var td = document.createElement("td");
+    if (cls) td.className = cls;
+    td.textContent = text;
+    tr.appendChild(td);
+  }
+
+  areaFilter.addEventListener("change", renderCatch);
+  timeFilter.addEventListener("change", renderCatch);
+  shadowFilter.addEventListener("change", renderCatch);
+  rarityFilter.addEventListener("change", renderCatch);
+  catFilter.addEventListener("change", renderCatch);
+  resetBtn.addEventListener("click", function () {
+    areaFilter.value = "";
+    timeFilter.value = "";
+    shadowFilter.value = "";
+    rarityFilter.value = "";
+    catFilter.value = "";
+    renderCatch();
+  });
+
+  renderCatch();
+
+  // ---- All-fish table ----
+
+  var fishTbody = document.getElementById("fish-tbody");
+  var fishEmpty = document.getElementById("fish-empty");
+  var searchInput = document.getElementById("search-input");
+  var headers = document.querySelectorAll("#fish-table th[data-key]");
+
+  var sortKey = "num";
+  var sortDir = 1;
+
+  function currentFishRows() {
+    var q = searchInput.value.trim().toLowerCase();
+    var rows = FISH.filter(function (f) {
+      return q.length === 0 || f.name.toLowerCase().indexOf(q) !== -1;
+    });
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      if (typeof av === "string") {
+        return sortDir * av.localeCompare(bv);
+      }
+      return sortDir * (av - bv);
+    });
+    return rows;
+  }
+
+  function renderFishTable() {
+    var rows = currentFishRows();
+    fishTbody.innerHTML = "";
+    if (rows.length === 0) {
+      fishEmpty.style.display = "block";
+      return;
+    }
+    fishEmpty.style.display = "none";
+
+    rows.forEach(function (f) {
+      var tr = document.createElement("tr");
+      appendCell(tr, f.name);
+      appendCell(tr, f.num, "num");
+      appendCell(tr, f.section);
+      appendCell(tr, f.areaLabel);
+      appendCell(tr, f.timeOfDay);
+      appendCell(tr, f.shadowSize);
+      appendCell(tr, f.rarity);
+      appendCell(tr, sellLabel(f), "num");
+      appendCell(tr, f.catPreferenceLabel);
+      fishTbody.appendChild(tr);
+    });
+  }
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = key === "name" || key === "num" ? 1 : -1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = sortDir === 1 ? "↑" : "↓";
+      renderFishTable();
+    });
+  });
+
+  searchInput.addEventListener("input", renderFishTable);
+
+  renderFishTable();
+})();
+</script>
+</body>
+</html>
